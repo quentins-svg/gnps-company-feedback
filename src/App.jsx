@@ -2,14 +2,14 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 const WEBHOOK_URL = "https://n8nxvoodoo.app.n8n.cloud/webhook/nps-response";
 
-// Updated teams: Sauce + Tune merged into Gaming Tech
+// Updated teams:
+//  - "User Acquisition" + "Creative"       -> merged into "uacrea"      (UA & Crea)
+//  - "Central Data" + "Data & BI for UA"   -> merged into "datacentral" (Data&BI + Central Data)
 const TEAMS = [
-  { id: "ua", name: "User Acquisition", group: "Growth" },
-  { id: "crea", name: "Creative", group: "Growth" },
+  { id: "uacrea", name: "User Acquisition & Creative", group: "Growth" },
   { id: "admonet", name: "Ad Monetization", group: "Growth" },
   { id: "infra", name: "Infrastructure", subtitle: "Building & Maintaining our AWS Infrastructure", group: "E&D" },
-  { id: "centraldata", name: "Central Data", subtitle: "DataCore, VAN, DataWhisper, Growth & Gaming Analytics", group: "E&D" },
-  { id: "databi", name: "Data & BI for UA", subtitle: "Bidding strat (e.g. LTV prediction)", group: "E&D" },
+  { id: "datacentral", name: "Data & BI + Central Data", subtitle: "DataCore, VAN, DataWhisper, Growth & Gaming Analytics + Bidding strat (LTV prediction)", group: "E&D" },
   { id: "gamingtech", name: "Gaming Tech", subtitle: "Incl. Voodoo Sauce, Voodoo Tune, layer of tech for studios", group: "E&D" },
   { id: "finance", name: "Finance", group: "Corporate" },
   { id: "legal", name: "Legal", group: "Corporate" },
@@ -20,18 +20,18 @@ const TEAMS = [
   { id: "events", name: "Voodoo Events", subtitle: "Global parties, Office events...", group: "Corporate", customQuestion: "Have you attended any Voodoo events this quarter?", customRatingQuestion: "How would you rate the overall quality of Voodoo events this quarter?" },
 ];
 
-// Department-based exclusion mapping
+// Department-based exclusion mapping — aligned with the Config sheet.
+// A merged team excludes the UNION of the departments of both source teams
+// (people don't rate their own team).
 const EXCLUSION_MAP = {
-  ua: ["Growth - UA - Apps", "Growth - UA - Games"],
-  crea: ["Growth - Creative - Games"],
+  uacrea: ["Growth - UA - Apps", "Growth - UA - Games", "Growth - Creative - Games", "Growth - Creative - Apps"],
   admonet: ["Growth - Ad Monet", "Growth - Ad Monet - ADN"],
   infra: ["Engineering", "Data"],
-  centraldata: ["Engineering", "Data"],
-  databi: ["Engineering", "Data"],
+  datacentral: ["Engineering", "Data"],
   gamingtech: ["Engineering", "Data"],
   finance: ["Accounting, Tax & Treasury", "Controlling"],
   legal: ["Legal"],
-  ta: [],
+  ta: ["Talent Acquisition"],
   hr: ["HR"],
   it: ["IT"],
   workplace: ["Workplace"],
