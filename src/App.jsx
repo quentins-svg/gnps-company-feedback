@@ -191,9 +191,9 @@ const NPSScale = ({ value, onSelect }) => {
     <div>
       <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
         {[...Array(11)].map((_, i) => {
-          const active = value === i, isHov = hovered === i, t = getNPSType(i);
-          const bg = active ? "#000" : isHov ? (t === "promoter" ? "#E8F5E9" : t === "passive" ? "#FFF8E1" : "#FFEBEE") : "#fff";
-          const border = active ? "#000" : isHov ? (t === "promoter" ? "#66BB6A" : t === "passive" ? "#FFB300" : "#EF5350") : "#E5E5E5";
+          const active = value === i, isHov = hovered === i;
+          const bg = active ? "#000" : isHov ? "#F0F0F0" : "#fff";
+          const border = active ? "#000" : isHov ? "#000" : "#E5E5E5";
           return (
             <button key={i} onClick={() => onSelect(i)} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}
               style={{ flex: "1 1 0", minWidth: 0, height: 44, borderRadius: 10, border: `${active ? 2 : 1}px solid ${border}`, background: bg, color: active ? "#fff" : "#000", fontSize: 14, fontWeight: 700, cursor: "pointer", transition: "all 0.2s cubic-bezier(0.16,1,0.3,1)", transform: active ? "scale(1.1)" : isHov ? "scale(1.05) translateY(-2px)" : "scale(1)", boxShadow: active ? "0 4px 16px rgba(0,0,0,0.2)" : isHov ? "0 2px 8px rgba(0,0,0,0.08)" : "none", fontFamily: "inherit", position: "relative", padding: 0 }}>
@@ -206,8 +206,8 @@ const NPSScale = ({ value, onSelect }) => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 2px" }}>
         <span style={{ fontSize: 10, color: "#CCC", fontWeight: 500 }}>Very poor</span>
         {display !== null && display !== undefined && (
-          <span style={{ fontSize: 12, fontWeight: 700, animation: "fadeScale 0.3s ease", color: getNPSType(display) === "promoter" ? "#2E7D32" : getNPSType(display) === "passive" ? "#F57F17" : "#C62828" }}>
-            {display}/10 · {getNPSLabel(display)}
+          <span style={{ fontSize: 12, fontWeight: 700, animation: "fadeScale 0.3s ease", color: "#000" }}>
+            {display}/10
           </span>
         )}
         <span style={{ fontSize: 10, color: "#CCC", fontWeight: 500 }}>Excellent</span>
@@ -242,12 +242,12 @@ const RecapCard = ({ answers, stratRating, eligible }) => {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #F0F0F0" }}>
           <span style={{ fontSize: 13, color: "#666" }}>Strategy alignment</span>
-          <span style={{ fontSize: 14, fontWeight: 700, color: getNPSType(stratRating) === "promoter" ? "#2E7D32" : getNPSType(stratRating) === "passive" ? "#F57F17" : "#C62828" }}>{stratRating}/10</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "#000" }}>{stratRating}/10</span>
         </div>
         {rated.map(t => (
           <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #F0F0F0" }}>
             <span style={{ fontSize: 13, color: "#666" }}>{t.name}</span>
-            <span style={{ fontSize: 14, fontWeight: 700, color: getNPSType(answers[t.id].rating) === "promoter" ? "#2E7D32" : getNPSType(answers[t.id].rating) === "passive" ? "#F57F17" : "#C62828" }}>{answers[t.id].rating}/10</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "#000" }}>{answers[t.id].rating}/10</span>
           </div>
         ))}
         {rated.length === 0 && <p style={{ fontSize: 12, color: "#CCC", margin: "4px 0" }}>No teams rated yet</p>}
@@ -341,14 +341,7 @@ export default function App() {
   const handleRating = (score) => {
     if (!team) return;
     setAnswers(a => ({ ...a, [team.id]: { ...a[team.id], rating: score } }));
-    if (score > 8) {
-      const fb = feedbackRef.current[team.id] || {};
-      setAnswers(a => ({ ...a, [team.id]: { ...a[team.id], rating: score, start: fb.start?.trim() || DEFAULT_FB, keep: fb.keep?.trim() || DEFAULT_FB, drop: fb.drop?.trim() || DEFAULT_FB } }));
-      celebrate();
-      setTimeout(() => goNext(), 500);
-    } else {
-      nav("forward", null, undefined, "feedback");
-    }
+    nav("forward", null, undefined, "feedback");
   };
 
   const handleFeedback = () => {
@@ -356,7 +349,7 @@ export default function App() {
     const fb = feedbackRef.current[team.id] || {};
     const rating = answers[team.id]?.rating;
 
-    if (rating !== undefined && rating <= 8) {
+    if (rating !== undefined) {
       const hasReal = [fb.start, fb.keep, fb.drop].some(
         v => v && v.trim() && v.trim() !== DEFAULT_FB
       );
@@ -379,12 +372,10 @@ export default function App() {
 
   const handleStrategyNext = () => {
     if (stratRating === null) return;
-    if (stratRating <= 8) {
-      const hasReal = stratFeedback.trim() && stratFeedback.trim() !== DEFAULT_FB;
-      if (!hasReal) {
-        setFeedbackError("Please provide feedback on how we can improve.");
-        return;
-      }
+    const hasReal = stratFeedback.trim() && stratFeedback.trim() !== DEFAULT_FB;
+    if (!hasReal) {
+      setFeedbackError("Please provide feedback on how we can improve.");
+      return;
     }
     setFeedbackError("");
     nav("forward", "survey");
@@ -525,7 +516,7 @@ export default function App() {
                   onChange={e => setStratFeedback(e.target.value)}
                   onFocus={e => { if (e.target.value === DEFAULT_FB) setStratFeedback(""); e.target.style.borderColor = "#000"; }}
                   onBlur={e => { if (!e.target.value.trim()) setStratFeedback(DEFAULT_FB); e.target.style.borderColor = "#E5E5E5"; }}
-                  style={{ width: "100%", minHeight: 90, borderRadius: 12, border: "1px solid #E5E5E5", padding: 14, fontSize: 14, fontFamily: "inherit", resize: "vertical", outline: "none", boxSizing: "border-box", transition: "all 0.2s", color: stratFeedback === DEFAULT_FB || !stratFeedback ? "#CCC" : "#000" }} />
+                  style={{ width: "100%", minHeight: 90, borderRadius: 12, border: "1px solid #E5E5E5", padding: 14, fontSize: 14, fontFamily: "inherit", resize: "vertical", outline: "none", boxSizing: "border-box", transition: "all 0.2s", background: "#fff", colorScheme: "light", color: stratFeedback === DEFAULT_FB || !stratFeedback ? "#CCC" : "#000" }} />
               </div>
             )}
             {feedbackError && (
@@ -568,7 +559,7 @@ export default function App() {
   if (!team) return null;
 
   const currentRating = answers[team.id]?.rating;
-  const feedbackRequired = currentRating !== undefined && currentRating <= 8;
+  const feedbackRequired = currentRating !== undefined;
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", padding: "56px 24px 24px", background: bgColor, transition: "background 0.5s ease" }}>
@@ -614,7 +605,7 @@ export default function App() {
               </h2>
               <p style={{ fontSize: 13, color: "#BBB", margin: "0 0 24px" }}>
                 {feedbackRequired
-                  ? "At least one field is required for scores of 8 or below."
+                  ? "At least one field is required."
                   : "All fields optional — pre-filled with N/A if no feedback."}
               </p>
               <FBField icon="→" label="Start" teamId={team.id} fieldKey="start" feedbackRef={feedbackRef} required={feedbackRequired} />
